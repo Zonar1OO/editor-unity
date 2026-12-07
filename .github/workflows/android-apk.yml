@@ -1,0 +1,71 @@
+name: Build Android APK
+
+# Сборка debug-APK редактора/движка прямо в GitHub Actions.
+# Активируется при пуше в main (и на pull request для проверки).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {} # можно вручную запустить с панели Actions
+
+jobs:
+  android:
+    name: Build APK
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Клонируем репозиторий
+      - uses: actions/checkout@v4
+
+      # 2. Node.js для сборки веб-части (vite build -> dist/)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # 3. Java (Capacitor 6 / Gradle требуют JDK 17)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # 4. Android SDK (устанавливает ANDROID_HOME и принимает лицензии)
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      # 5. Зависимости
+      - name: Install dependencies
+        run: npm ci
+
+      # 6. Собираем веб-приложение в dist/
+      - name: Build web app
+        run: npm run build
+
+      # 7. Создаём Android-проект Capacitor (генерирует android/ и gradle wrapper)
+      - name: Add Android platform
+        run: npx cap add android
+
+      # 8. Копируем dist/ в Android-проект
+      - name: Sync web assets
+        run: npx cap sync android
+
+      # 9. Сборка debug-APK через Gradle
+      - name: Build debug APK
+        run: cd android && ./gradlew assembleDebug --no-daemon --console=plain
+
+      # 10. Архивируем готовый APK как артефакт
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # 11. При необходимости — выгрузка APK в Release
+      - name: Upload to Release (on main push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: apk-${{ github.run_id }}
+          generate_release_notes: true
