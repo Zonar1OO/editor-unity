@@ -13,6 +13,12 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
 
+    # Android SDK location on the preinstalled ubuntu-latest runner.
+    # Set at job level so ANDROID_HOME is available to the Gradle build step.
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       # 1. Клонируем репозиторий
       - uses: actions/checkout@v4
@@ -29,9 +35,28 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # 4. Android SDK (устанавливает ANDROID_HOME и принимает лицензии)
+      # 4. Android SDK — используем предустановленную SDK на ubuntu-latest.
+      #    (android-actions/setup-android@v2 ломается на новых раннерах:
+      #     ищет удалённый пакет "tools" через старый sdkmanager, поэтому
+      #     настраиваем SDK вручную — принимаем лицензии и проверяем компоненты.)
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
+        run: |
+          set -e
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME" | head
+
+          # Принимаем все лицензии (sdkmanager есть в предустановленной SDK).
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+          # Убеждаемся, что нужные组件ы присутствуют (Capacitor 6 -> API 33).
+          yes | sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.0" > /dev/null 2>&1 || true
+
+          echo "Android SDK ready"
+          sdkmanager --list_installed 2>/dev/null | tail -20 || true
 
       # 5. Зависимости
       - name: Install dependencies
