@@ -33,8 +33,8 @@ export class Scene {
   private dirLight: THREE.DirectionalLight;
 
   constructor(renderer: THREE.WebGLRenderer) {
-    this.three.background = new THREE.Color(0x15151a);
-    this.three.fog = new THREE.Fog(0x15151a, 40, 180);
+    this.three.background = new THREE.Color(0x29323a);
+    // No fixed fog: imported maps may span thousands of units.
 
     this.ambient = new THREE.AmbientLight(0xffffff, 0.55);
     this.three.add(this.ambient);
@@ -45,13 +45,17 @@ export class Scene {
     this.dirLight.shadow.mapSize.set(1024, 1024);
     const d = 30;
     const cam = this.dirLight.shadow.camera;
-    cam.left = -d; cam.right = d; cam.top = d; cam.bottom = -d;
-    cam.near = 1; cam.far = 100;
+    cam.left = -d;
+    cam.right = d;
+    cam.top = d;
+    cam.bottom = -d;
+    cam.near = 1;
+    cam.far = 100;
     this.dirLight.shadow.bias = -0.0005;
     this.three.add(this.dirLight);
     this.three.add(this.dirLight.target);
 
-    this.grid = new THREE.GridHelper(60, 60, 0x3a3a44, 0x26262c);
+    this.grid = new THREE.GridHelper(60, 60, 0x64716e, 0x414e55);
     (this.grid.material as THREE.Material).opacity = 0.5;
     (this.grid.material as THREE.Material).transparent = true;
     this.three.add(this.grid);
@@ -62,7 +66,7 @@ export class Scene {
     // A subtle ground plane to receive shadows.
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(100, 100),
-      new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 1 })
+      new THREE.MeshStandardMaterial({ color: 0x283139, roughness: 1 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.01;
@@ -84,7 +88,10 @@ export class Scene {
     obj.root.traverse((node) => {
       const mesh = node as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
-      const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
+      const mat = mesh.material as
+        | THREE.Material
+        | THREE.Material[]
+        | undefined;
       if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
       else if (mat) mat.dispose();
     });

@@ -22,7 +22,15 @@ const config: CapacitorConfig = {
   android: {
     // allow cleartext so models can be loaded from http test servers
     allowMixedContent: true,
-    backgroundColor: "#15151a",
+    backgroundColor: "#1b1e23",
+  },
+  plugins: {
+    Keyboard: { resizeOnFullScreen: true },
+    StatusBar: {
+      overlaysWebView: false,
+      backgroundColor: "#1b1e23",
+      style: "DARK",
+    },
   },
   server: {
     // allow the WebView to load from any host (dev + local assets)

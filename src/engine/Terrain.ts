@@ -17,7 +17,7 @@ export interface Terrain {
 // --- tiny seeded value noise (hash + smoothstep interpolation) ---
 function hash2(x: number, y: number, seed: number): number {
   let h = (x * 374761393 + y * 668265263 + seed * 1442695040) | 0;
-  h = (h ^ (h >> 13)) * 1274126177 | 0;
+  h = ((h ^ (h >> 13)) * 1274126177) | 0;
   h = h ^ (h >> 16);
   return ((h >>> 0) % 1000) / 1000;
 }
@@ -88,7 +88,7 @@ export function createTerrain(opts: TerrainOptions = {}): Terrain {
   const colors = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
-    const t = THREE.MathUtils.clamp(y / maxHeight, 0, 1);
+    const t = THREE.MathUtils.clamp(y / (maxHeight || 1), 0, 1);
     // low = green, mid = brown, high = white
     const c = new THREE.Color();
     if (t < 0.5) c.setRGB(0.25, 0.45 + t * 0.3, 0.22);
@@ -111,23 +111,25 @@ export function createTerrain(opts: TerrainOptions = {}): Terrain {
   mesh.receiveShadow = true;
   mesh.castShadow = true;
 
+  mesh.userData.terrain = { size, segments, height: maxHeight, seed };
+
   const object: SceneObject = {
     id: nextId(),
-    name: "Terrain",
+    name: "Ландшафт",
     root: mesh,
     isModel: false,
   };
 
   const sampleHeight = (wx: number, wz: number): number => {
     // map world to grid coords
-    const gx = (wx + half) / size * segments;
-    const gz = (wz + half) / size * segments;
+    const gx = ((wx + half) / size) * segments;
+    const gz = ((wz + half) / size) * segments;
     const ix = Math.floor(gx);
     const iz = Math.floor(gz);
     const fx = gx - ix;
     const fz = gz - iz;
     if (ix < 0 || iz < 0 || ix >= segments || iz >= segments) return 0;
-    const idx = (iz) * (segments + 1) + ix;
+    const idx = iz * (segments + 1) + ix;
     const i00 = heights[idx];
     const i10 = heights[idx + 1] ?? heights[idx];
     const i01 = heights[idx + (segments + 1)] ?? heights[idx];

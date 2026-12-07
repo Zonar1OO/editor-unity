@@ -12,6 +12,7 @@ jobs:
   android:
     name: Build APK
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     # Android SDK location on the preinstalled ubuntu-latest runner.
     # Set at job level so ANDROID_HOME is available to the Gradle build step.
@@ -31,7 +32,7 @@ jobs:
       # 2. Node.js для сборки веб-части (vite build -> dist/)
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       # 3. Java (Capacitor 6 / Gradle требуют JDK 17)
@@ -57,8 +58,8 @@ jobs:
           # Принимаем все лицензии (sdkmanager есть в предустановленной SDK).
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
-          # Убеждаемся, что нужные компоненты присутствуют (Capacitor 6 -> API 33).
-          yes | sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.0" > /dev/null 2>&1 || true
+          # Убеждаемся, что нужные компоненты присутствуют (Capacitor 6 -> API 34).
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
           echo "Android SDK ready"
           sdkmanager --list_installed 2>/dev/null | tail -20 || true
@@ -75,6 +76,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Configure keyboard resizing
+        run: node scripts/configure-android.mjs
+
       # 7b. Генерируем иконку приложения для всех плотностей Android.
       #     @capacitor/assets читает иконку по конвенции из assets/icon-only.png
       #     (опций --icon не существует); цвет фона задаем через --iconBackgroundColor.
@@ -85,16 +89,39 @@ jobs:
       - name: Sync web assets
         run: npx cap sync android
 
+      # This is only the standard debug/test key, never a production signing key.
+      # Reuse it for subsequent main builds so test updates can retain app data.
+      - name: Restore debug signing key
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
       # 9. Сборка debug-APK через Gradle
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug --no-daemon --console=plain
+
+      - name: Verify packaged editor and native plugins
+        run: python3 scripts/verify-apk.py
+
+      - name: APK checksum
+        run: sha256sum android/app/build/outputs/apk/debug/app-debug.apk > android/app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Preserve debug signing key for main updates
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
 
       # 10. Архивируем готовый APK как артефакт
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-debug.apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
 
       # 11. При необходимости — выгрузка APK в Release.
@@ -105,6 +132,13 @@ jobs:
         continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          body: |
+            Android-first visual editor (debug/test APK).
+            Download app-debug.apk below and allow installation from your browser or file manager.
+            Export important scenes from older versions before updating. Older APKs may use a different debug signature.
+            The checksum file is provided alongside the APK. This is not a production-signed Play Store release.
           tag_name: apk-${{ github.run_id }}
           generate_release_notes: true

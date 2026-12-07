@@ -2,174 +2,796 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Editor Unity — lightweight 3D engine</title>
-    <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { height: 100%; overflow: hidden; background: #1a1a1f; color: #e6e6e6;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-      #app { position: fixed; inset: 0; display: grid;
-        grid-template-columns: 280px 1fr 320px;
-        grid-template-rows: 48px 1fr 160px;
-        grid-template-areas:
-          "topbar topbar topbar"
-          "left viewport right"
-          "left console console";
-        gap: 1px; background: #0f0f12; }
-      #topbar { grid-area: topbar; display: flex; align-items: center; gap: 12px;
-        padding: 0 14px; background: #232328; border-bottom: 1px solid #333; font-size: 13px; }
-      .logo { font-weight: 700; letter-spacing: .5px; }
-      .logo .accent { color: #5b9cff; }
-      .spacer { flex: 1; }
-      #viewport { grid-area: viewport; position: relative; background: #15151a; overflow: hidden; }
-      #viewport canvas { display: block; }
-      #viewport .overlay { position: absolute; left: 10px; top: 10px; pointer-events: none;
-        font-size: 11px; color: #8a8a92; background: rgba(0,0,0,.35); padding: 6px 10px; border-radius: 6px; }
-      .panel { background: #1e1e23; overflow: auto; }
-      #left { grid-area: left; }
-      #right { grid-area: right; }
-      #console { grid-area: console; background: #121214; }
-      h3.panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
-        color: #6b6b74; padding: 12px 12px 6px; }
-      .btn { background: #2c2c33; color: #e6e6e6; border: 1px solid #3a3a42; border-radius: 6px;
-        padding: 7px 10px; cursor: pointer; font-size: 12px; transition: .15s; width: 100%; margin-bottom: 6px; }
-      .btn:hover { background: #3a3a43; border-color: #5b9cff; }
-      .btn.primary { background: #3a6fd8; border-color: #3a6fd8; color: #fff; }
-      .btn.primary:hover { background: #4a7fe8; }
-      .btn.danger { background: #6b2c2c; border-color: #8a3a3a; }
-      .field { margin-bottom: 8px; }
-      .field label { display: block; font-size: 11px; color: #8a8a92; margin-bottom: 3px; }
-      .field input, .field select, .field textarea { width: 100%; background: #141418; color: #e6e6e6;
-        border: 1px solid #333; border-radius: 5px; padding: 6px 8px; font-size: 12px; font-family: inherit; }
-      .field input:focus, .field select:focus { outline: none; border-color: #5b9cff; }
-      .row { display: flex; gap: 6px; }
-      .row .btn { flex: 1; margin-bottom: 6px; }
-      .list { list-style: none; }
-      .list li { padding: 8px 12px; border-bottom: 1px solid #26262b; font-size: 12px;
-        cursor: pointer; display: flex; align-items: center; gap: 8px; }
-      .list li:hover { background: #26262d; }
-      .list li.active { background: #2c3a58; }
-      .list .icon { width: 14px; color: #5b9cff; }
-      .list .del { margin-left: auto; color: #a06060; cursor: pointer; }
-      .obj-info { font-size: 10px; color: #6b6b74; margin-left: auto; }
-      #console .line { padding: 3px 12px; font-family: "SF Mono", Consolas, monospace; font-size: 11px;
-        border-bottom: 1px solid #19191d; white-space: pre-wrap; word-break: break-word; }
-      .console-line-info { color: #9aa; }
-      .console-line-warn { color: #e0c060; }
-      .console-line-error { color: #e07070; }
-      .console-line-ok { color: #6fe09a; }
-      code { background: #141418; padding: 1px 5px; border-radius: 4px; color: #8fd3ff; font-size: 11px; }
-      .hint { padding: 8px 12px; font-size: 11px; color: #6b6b74; line-height: 1.5; }
-      .tabs { display: flex; gap: 4px; padding: 0 12px; }
-      .tab { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 2px solid transparent; }
-      .tab.active { border-color: #5b9cff; color: #fff; }
-      #scriptArea { padding: 12px; }
-      #codeEditor { width: 100%; height: 120px; background: #0d0d10; color: #d8e0ea;
-        border: 1px solid #333; border-radius: 6px; padding: 10px; font-family: "SF Mono", Consolas, monospace;
-        font-size: 12px; line-height: 1.5; resize: vertical; tab-size: 2; }
-      #codeEditor:focus { outline: none; border-color: #5b9cff; }
-
-      /* Mobile / touch controls */
-      .touchbar { display: none; position: absolute; left: 10px; bottom: 10px;
-        flex-direction: row; gap: 6px; pointer-events: auto; }
-      .touchbar .btn { width: auto; margin: 0; padding: 9px 12px; font-size: 12px; }
-
-      /* Responsive: stack panels on small screens, show touchbar */
-      @media (max-width: 860px) {
-        #app {
-          grid-template-columns: 1fr;
-          grid-template-rows: 48px 40vh auto auto 120px;
-          grid-template-areas:
-            "topbar"
-            "viewport"
-            "left"
-            "right"
-            "console";
-        }
-        #left, #right { max-height: 30vh; }
-        .touchbar { display: flex; }
-        #codeEditor { height: 90px; }
-      }
-    </style>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14171b" />
+    <title>Editor Unity — 3D-мастерская</title>
   </head>
   <body>
     <div id="app">
-      <div id="topbar">
-        <div class="logo">Editor<span class="accent">Unity</span></div>
-        <span style="color:#6b6b74;font-size:11px;">lightweight 3D engine · code-first</span>
-        <div class="spacer"></div>
-        <button class="btn" id="btnPlay" style="width:auto;margin:0">▶ Play</button>
-        <button class="btn" id="btnStop" style="width:auto;margin:0">■ Stop</button>
-        <span style="font-size:11px;color:#6b6b74;" id="fpsCounter">— fps</span>
-      </div>
-
-      <div id="viewport">
-        <canvas id="scene"></canvas>
-        <div class="overlay" id="overlay"></div>
-        <div id="touchbar" class="touchbar">
-          <button class="btn" id="btnAutoRotate">⟳ Auto</button>
-          <button class="btn" id="btnJump">⬆ Jump</button>
-          <button class="btn" id="btnFullscreen">⛶ Full</button>
+      <header id="topbar">
+        <a class="logo" href="./" aria-label="Editor Unity"
+          ><span class="logo-mark">◈</span> editor<span>unity</span
+          ><small>МАСТЕРСКАЯ</small></a
+        >
+        <div class="top-actions">
+          <button
+            class="btn subtle"
+            id="btnLoadScene"
+            aria-label="Открыть сцену"
+            title="Открыть сцену"
+          >
+            Открыть
+          </button>
+          <button
+            class="btn subtle"
+            id="btnSaveScene"
+            aria-label="Сохранить сцену"
+            title="Сохранить сцену"
+          >
+            Сохранить
+          </button>
+          <span class="divider"></span>
+          <button class="btn primary" id="btnPickFile">+ Импорт</button>
         </div>
-      </div>
-
-      <div id="left" class="panel">
-        <h3 class="panel-title">Add</h3>
-        <div class="row">
-          <button class="btn" data-add="cube">Cube</button>
-          <button class="btn" data-add="sphere">Sphere</button>
+        <div class="play-actions">
+          <button
+            class="btn"
+            id="btnPlay"
+            aria-label="Запустить симуляцию"
+            title="Запустить симуляцию"
+          >
+            ▶ Запустить</button
+          ><button
+            class="btn"
+            id="btnStop"
+            aria-label="Остановить симуляцию"
+            title="Остановить симуляцию"
+            disabled
+          >
+            ■ Стоп
+          </button>
         </div>
-        <div class="row">
-          <button class="btn" data-add="plane">Plane</button>
-          <button class="btn" data-add="light">Light</button>
+        <button
+          class="btn mobile-only"
+          id="btnMobilePlay"
+          aria-label="Запустить симуляцию"
+        >
+          ▶ Пуск
+        </button>
+        <div class="top-end">
+          <span class="live-dot"></span><span id="fpsCounter">— кадр/с</span
+          ><button
+            class="btn icon"
+            id="btnHelp"
+            title="Управление и справка"
+            aria-label="Справка"
+          >
+            ?</button
+          ><button
+            class="btn icon"
+            id="btnSettings"
+            title="Настройки"
+            aria-label="Настройки"
+          >
+            ☷
+          </button>
         </div>
-        <button class="btn" id="btnTerrain">🏔️ Terrain</button>
-        <h3 class="panel-title">Scene</h3>
-        <div class="row">
-          <button class="btn" id="btnSaveScene">💾 Save</button>
-          <button class="btn" id="btnLoadScene">📂 Load</button>
+      </header>
+      <nav id="workspacebar" aria-label="Рабочее пространство">
+        <div>
+          <span class="project-dot"></span> Моя сцена
+          <span class="muted">/</span>
+          <span class="muted">Визуальный редактор</span>
         </div>
-        <input type="file" id="sceneFile" accept=".json" style="display:none" />
-        <h3 class="panel-title">Models</h3>
-        <div class="field">
-          <label>glTF / GLB / OBJ / FBX</label>
-          <input type="text" id="modelUrl" placeholder="https://… or local file" />
+        <div class="workspace-actions">
+          <button class="btn subtle" data-panel="left" aria-pressed="true">
+            ◧ Объекты
+          </button>
+          <button class="btn subtle" data-panel="right" aria-pressed="true">
+            ◨ Свойства
+          </button>
+          <button class="btn subtle" data-panel="console" aria-pressed="true">
+            ▤ Консоль
+          </button>
+          <button
+            class="btn subtle"
+            id="btnResetLayout"
+            title="Вернуть размеры и видимость панелей"
+          >
+            Сбросить вид
+          </button>
         </div>
-        <button class="btn primary" id="btnLoadModel">Load Model</button>
-        <input type="file" id="modelFile" accept=".gltf,.glb,.obj,.fbx" style="display:none" />
-        <button class="btn" id="btnPickFile">Pick File…</button>
-        <h3 class="panel-title">Scene Objects</h3>
-        <ul class="list" id="objList"></ul>
-      </div>
-
-      <div id="right" class="panel">
-        <div class="tabs">
-          <div class="tab active" data-tab="script">Code</div>
-          <div class="tab" data-tab="props">Props</div>
+      </nav>
+      <aside id="left" class="panel">
+        <div class="sheet-grip mobile-only">
+          <span></span
+          ><button
+            class="text-button"
+            data-expand-sheet="left"
+            aria-label="Развернуть панель"
+          >
+            Развернуть ↑
+          </button>
         </div>
-        <div id="tabScript">
-          <div id="scriptArea">
-            <div class="hint">Write your game in plain JS. API: <code>engine.addCube()</code>, <code>engine.loadModel()</code>, <code>engine.animate()</code>, <code>engine.onUpdate(fn)</code>, <code>engine.log()</code>.</div>
-            <textarea id="codeEditor" spellcheck="false"></textarea>
-            <div class="row" style="margin-top:8px">
-              <button class="btn primary" id="btnRunCode">▶ Run</button>
-              <button class="btn" id="btnSample">Sample</button>
+        <div class="panel-head">
+          <h2>Сцена <span id="objectCount" class="badge">0</span></h2>
+          <button
+            class="btn icon"
+            data-panel="left"
+            title="Свернуть объекты"
+            aria-label="Свернуть объекты"
+          >
+            −
+          </button>
+        </div>
+        <div class="panel-content">
+          <details open id="sectionCreate">
+            <summary>Создать объект <span>+</span></summary>
+            <div class="create-grid">
+              <button class="create-btn" data-add="cube">
+                <span>◇</span>Куб
+              </button>
+              <button class="create-btn" data-add="sphere">
+                <span>◉</span>Сфера
+              </button>
+              <button class="create-btn" data-add="plane">
+                <span>▱</span>Плоскость
+              </button>
+              <button class="create-btn" data-add="light">
+                <span>☼</span>Свет
+              </button>
             </div>
+            <button class="btn wide" id="btnTerrain">⌁ Создать ландшафт</button>
+          </details>
+          <details open id="sectionObjects">
+            <summary>Объекты сцены <span>⌄</span></summary>
+            <div class="search">
+              <span>⌕</span
+              ><input
+                id="objectSearch"
+                placeholder="Найти объект…"
+                aria-label="Поиск объектов"
+              /><kbd>/</kbd>
+            </div>
+            <ul id="objList" class="list"></ul>
+          </details>
+          <details id="sectionImport">
+            <summary>Импорт по ссылке <span>↗</span></summary>
+            <div class="field">
+              <label for="modelUrl">Адрес модели или архива</label
+              ><input
+                id="modelUrl"
+                type="url"
+                placeholder="https://…/model.glb"
+              />
+            </div>
+            <button class="btn wide" id="btnLoadModel">
+              Загрузить по ссылке
+            </button>
+            <p class="hint">
+              Сервер должен разрешать CORS. Для glTF / OBJ с текстурами лучше
+              импортировать архив или все файлы вместе.
+            </p>
+          </details>
+        </div>
+        <div class="import-card" id="importCard">
+          <span class="import-icon">⇩</span
+          ><strong>Место для вашей карты</strong>
+          <p>Перетащите модель или архив<br />прямо в окно сцены</p>
+          <span class="format-tag">7Z · ZIP · GLB · FBX · OBJ · STL</span>
+        </div>
+        <div
+          class="resize-handle resize-left"
+          role="separator"
+          aria-label="Ширина панели объектов"
+          aria-orientation="vertical"
+          tabindex="0"
+        ></div>
+      </aside>
+      <main
+        id="viewport"
+        tabindex="0"
+        aria-label="3D-сцена. Управление камерой мышью и клавиатурой"
+      >
+        <canvas id="scene"></canvas>
+        <div class="viewport-top">
+          <div class="viewport-label">
+            <span class="live-dot"></span> СЦЕНА
+            <span class="mode-label" id="modeLabel">РЕДАКТИРОВАНИЕ</span>
+          </div>
+          <button
+            class="btn glass"
+            id="btnMaximize"
+            title="Развернуть сцену · Tab"
+          >
+            ⤢ Развернуть
+          </button>
+        </div>
+        <div
+          class="transform-toolbar"
+          role="toolbar"
+          aria-label="Инструменты объекта"
+        >
+          <button
+            class="tool active"
+            data-tool="translate"
+            title="Переместить · W"
+            aria-label="Переместить"
+          >
+            ✥<kbd>W</kbd>
+          </button>
+          <button
+            class="tool"
+            data-tool="rotate"
+            title="Повернуть · E"
+            aria-label="Повернуть"
+          >
+            ⟳<kbd>E</kbd>
+          </button>
+          <button
+            class="tool"
+            data-tool="scale"
+            title="Масштаб · R"
+            aria-label="Масштаб"
+          >
+            ⤢<kbd>R</kbd>
+          </button>
+          <span class="divider"></span
+          ><button
+            class="tool text-tool"
+            id="btnSpace"
+            title="Мировые или локальные оси"
+          >
+            Мир
+          </button>
+          <button
+            class="tool"
+            id="btnSnap"
+            aria-pressed="false"
+            title="Привязка: шаг 1, поворот 15°, масштаб 0,1"
+            aria-label="Привязка к сетке"
+          >
+            #
+          </button>
+        </div>
+        <div class="camera-widget">
+          <span class="widget-label">ВИД КАМЕРЫ</span>
+          <div class="view-grid">
+            <button data-view="top">Сверху</button
+            ><button data-view="front">Спереди</button
+            ><button data-view="right">Справа</button
+            ><button data-view="perspective" class="active">3D</button>
+          </div>
+          <button class="btn glass" id="btnFocus">
+            ◎ К объекту <kbd>F</kbd></button
+          ><button class="btn glass" id="btnCameraReset">
+            ↺ Вся сцена <kbd>Home</kbd>
+          </button>
+        </div>
+        <div id="mobileGestureHint" class="mobile-only">
+          Один палец — обзор · два — масштаб и сдвиг
+        </div>
+        <div class="mobile-camera mobile-only">
+          <button
+            class="btn glass"
+            data-open-dialog="cameraDialog"
+            aria-label="Управление камерой"
+          >
+            ◎ Камера</button
+          ><button
+            class="btn glass"
+            data-camera-hold="zoomIn"
+            aria-label="Приблизить"
+          >
+            +</button
+          ><button
+            class="btn glass"
+            data-camera-hold="zoomOut"
+            aria-label="Отдалить"
+          >
+            −</button
+          ><button
+            class="btn glass"
+            data-trigger="btnFocus"
+            aria-label="К выбранному объекту"
+          >
+            ◎
+          </button>
+        </div>
+        <div
+          class="mobile-mode mobile-only"
+          role="group"
+          aria-label="Сенсорный режим"
+        >
+          <button data-touch-mode="orbit" aria-pressed="true">◎ Обзор</button
+          ><button data-touch-mode="pan" aria-pressed="false">✥ Сдвиг</button
+          ><button data-touch-mode="object" aria-pressed="false">
+            ◇ Объект
+          </button>
+        </div>
+        <div id="overlay" class="selection-label">Ничего не выбрано</div>
+        <div class="viewport-bottom">
+          <span
+            ><b>ЛКМ</b> вращать <span>·</span> <b>ПКМ</b> сдвиг <span>·</span>
+            <b>Колесо</b> масштаб</span
+          ><button id="btnControls" class="text-button">Все сочетания ↗</button>
+        </div>
+        <div id="dropOverlay">
+          ⇩<strong>Отпустите, чтобы импортировать</strong
+          ><span>Модели, текстуры и архивы — вместе</span>
+        </div>
+        <div id="touchbar" class="touchbar">
+          <button class="btn glass" id="btnAutoRotate">⟳ Обзор</button
+          ><button class="btn glass" id="btnJump">↑ Прыжок</button
+          ><button class="btn glass" id="btnFullscreen">⤢ Экран</button>
+        </div>
+      </main>
+      <aside id="right" class="panel">
+        <div class="sheet-grip mobile-only">
+          <span></span
+          ><button
+            class="text-button"
+            data-expand-sheet="right"
+            aria-label="Развернуть панель"
+          >
+            Развернуть ↑
+          </button>
+        </div>
+        <div class="panel-head">
+          <div class="tabs" role="tablist">
+            <button
+              class="tab active"
+              data-tab="props"
+              role="tab"
+              aria-selected="true"
+            >
+              Свойства</button
+            ><button
+              class="tab"
+              data-tab="script"
+              role="tab"
+              aria-selected="false"
+            >
+              Код
+            </button>
+          </div>
+          <button
+            class="btn icon"
+            data-panel="right"
+            title="Свернуть свойства"
+            aria-label="Свернуть свойства"
+          >
+            −
+          </button>
+        </div>
+        <div id="tabProps"><div id="propsBox"></div></div>
+        <div id="tabScript" hidden>
+          <div id="scriptArea">
+            <h3>Сценарий JavaScript</h3>
+            <p class="hint">
+              Код необязателен: объекты можно создавать и менять прямо в сцене.
+              API доступно через <code>engine</code>.
+            </p>
+            <textarea
+              id="codeEditor"
+              spellcheck="false"
+              aria-label="Код сценария"
+            ></textarea>
+            <div class="row">
+              <button class="btn primary" id="btnRunCode">▶ Выполнить</button
+              ><button class="btn" id="btnSample">Пример</button>
+            </div>
+            <p class="hint">
+              Сценарий выполняется в контексте страницы. Запускайте только код,
+              которому доверяете.
+            </p>
           </div>
         </div>
-        <div id="tabProps" style="display:none">
-          <h3 class="panel-title">Selected Object</h3>
-          <div id="propsBox" class="hint">Select an object in the viewport or scene list.</div>
+        <div
+          class="resize-handle resize-right"
+          role="separator"
+          aria-label="Ширина панели свойств"
+          aria-orientation="vertical"
+          tabindex="0"
+        ></div>
+      </aside>
+      <section id="console" class="panel">
+        <div class="sheet-grip mobile-only">
+          <span></span
+          ><button
+            class="text-button"
+            data-expand-sheet="console"
+            aria-label="Развернуть панель"
+          >
+            Развернуть ↑
+          </button>
         </div>
-      </div>
-
-      <div id="console" class="panel">
-        <div class="tabs">
-          <div class="tab active">Console</div>
+        <div
+          class="resize-handle resize-console"
+          role="separator"
+          aria-label="Высота консоли"
+          aria-orientation="horizontal"
+          tabindex="0"
+        ></div>
+        <div class="panel-head">
+          <h2>
+            <span class="console-symbol">⌘</span> Консоль
+            <span id="logCount" class="badge">0</span>
+          </h2>
+          <div class="row">
+            <button class="text-button" id="btnClearConsole">Очистить</button
+            ><button
+              class="btn icon"
+              data-panel="console"
+              title="Свернуть консоль"
+              aria-label="Свернуть консоль"
+            >
+              −
+            </button>
+          </div>
         </div>
-        <div id="consoleBody"></div>
-      </div>
+        <div id="consoleBody" role="log" aria-live="polite"></div>
+      </section>
+      <footer id="statusbar">
+        <span
+          ><span class="live-dot"></span>
+          <span id="statusText">Готов к работе</span></span
+        ><span id="statusSelection">Визуальное редактирование</span
+        ><span>WebGL <span class="muted">/</span> Локально в браузере</span>
+      </footer>
+      <nav id="mobileDock" class="mobile-only" aria-label="Разделы редактора">
+        <button id="btnMobileScene" class="dock-button" aria-label="Сцена">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10 12 3l9 7v11H3Z" />
+            <path d="M9 21v-8h6v8" /></svg
+          ><span>Сцена</span></button
+        ><button data-panel="left" class="dock-button" aria-label="Объекты">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 9 5-9 5-9-5Z" />
+            <path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></svg
+          ><span>Объекты</span></button
+        ><button data-panel="right" class="dock-button" aria-label="Свойства">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+            <circle cx="9" cy="6" r="2" />
+            <circle cx="15" cy="12" r="2" />
+            <circle cx="9" cy="18" r="2" /></svg
+          ><span>Свойства</span></button
+        ><button
+          data-open-dialog="filesDialog"
+          class="dock-button"
+          aria-label="Файлы"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h7l2 3h9v11H3Z" />
+            <path d="M12 11v6m-3-3 3 3 3-3" /></svg
+          ><span>Файлы</span></button
+        ><button
+          data-open-dialog="settingsDialog"
+          class="dock-button"
+          aria-label="Ещё"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="19" cy="12" r="1" /></svg
+          ><span>Ещё</span>
+        </button>
+      </nav>
     </div>
+    <input type="file" id="sceneFile" accept=".json" hidden />
+    <input
+      type="file"
+      id="modelFile"
+      multiple
+      accept=".7z,.zip,.rar,.tar,.gz,.glb,.gltf,.obj,.mtl,.fbx,.stl,.ply,.dae,.bin,.png,.jpg,.jpeg,.webp,.tga,.bmp"
+      hidden
+    />
+    <dialog id="helpDialog">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">БЫСТРЫЙ СТАРТ</span>
+          <h2>От идеи — к сцене</h2>
+        </div>
+        <button class="btn icon" data-close-dialog aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+      <p>
+        Добавьте объект слева или перетащите карту в сцену. Выберите объект и
+        потяните за цветную ось, чтобы изменить его.
+      </p>
+      <div class="notice mobile-only" style="flex-direction: column">
+        <strong>На Android — всё пальцами</strong>
+        <p>
+          Снизу: «Объекты» для создания, «Свойства» для точных шагов −/+ по
+          осям, «Файлы» для импорта и экспорта. Режим «Обзор» вращает камеру
+          одним пальцем, «Сдвиг» передвигает её, «Объект» включает цветные
+          манипуляторы. Два пальца — масштаб и сдвиг.
+        </p>
+        <p>
+          Верхняя кнопка «Сохранить» записывает локальную копию сцены и кода.
+          Для переноса сцены: «Файлы → Экспорт JSON». В «Ещё» находятся графика,
+          чувствительность и консоль.
+        </p>
+      </div>
+      <div class="help-grid">
+        <section>
+          <h3>Камера</h3>
+          <dl>
+            <dt>ЛКМ + движение</dt>
+            <dd>Вращать вокруг центра</dd>
+            <dt>ПКМ / средняя + движение</dt>
+            <dd>Сдвигать камеру</dd>
+            <dt>Колесо</dt>
+            <dd>Приблизить / отдалить</dd>
+            <dt>F / Home</dt>
+            <dd>К объекту / вся сцена</dd>
+            <dt>Стрелки, PageUp / PageDown</dt>
+            <dd>Двигаться по сцене</dd>
+          </dl>
+        </section>
+        <section>
+          <h3>Объекты и интерфейс</h3>
+          <dl>
+            <dt>W / E / R</dt>
+            <dd>Перенос / поворот / масштаб</dd>
+            <dt>Delete</dt>
+            <dd>Удалить выбранный объект</dd>
+            <dt>Esc</dt>
+            <dd>Снять выделение</dd>
+            <dt>Tab</dt>
+            <dd>Развернуть / вернуть панели</dd>
+            <dt>Ctrl / ⌘ + S</dt>
+            <dd>Сохранить сцену</dd>
+          </dl>
+        </section>
+      </div>
+      <p class="hint">
+        На сенсорном экране: один палец вращает, два — сдвигают и меняют
+        масштаб. Панели сворачиваются кнопками сверху; границы можно
+        перетаскивать. Настройки сохраняются на этом устройстве.
+      </p>
+      <div class="notice">
+        <strong>Про архивы и карты</strong>
+        <p>
+          7z, ZIP, RAR и TAR распаковываются в браузере. Выберите модель внутри:
+          GLB, glTF, OBJ + MTL, FBX, STL, PLY или DAE. Форматы .unity,
+          .unitypackage, .bsp, .vmf, .umap, .blend и игровые ресурсы не
+          конвертируются автоматически. Архивы с паролем не поддерживаются.
+        </p>
+      </div>
+      <button class="btn primary" data-close-dialog>Понятно, к сцене</button>
+    </dialog>
+    <dialog id="importDialog">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">ИМПОРТ РЕСУРСОВ</span>
+          <h2 id="importTitle">Содержимое архива</h2>
+        </div>
+        <button class="btn icon" data-close-dialog aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+      <p id="importSummary"></p>
+      <div id="importEntries"></div>
+      <p class="hint">
+        Соседние текстуры, материалы и .bin будут подключены автоматически.
+        Импорт сохраняет исходный размер модели.
+      </p>
+      <div class="row">
+        <button class="btn" data-close-dialog>Отмена</button
+        ><button class="btn primary" id="btnConfirmImport">
+          Импортировать выбранное
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="filesDialog" class="mobile-sheet">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">ПРОЕКТ НА УСТРОЙСТВЕ</span>
+          <h2>Файлы и сцена</h2>
+        </div>
+        <button class="btn icon" data-close-dialog aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+      <button class="action-card primary-action" data-trigger="btnPickFile">
+        <span>+ Импортировать модель / архив</span
+        ><small>7z, ZIP, GLB, FBX, OBJ, STL, PLY, DAE</small>
+      </button>
+      <p class="hint">
+        Откроется системное приложение «Файлы». Для модели с текстурами удобнее
+        выбрать архив. Можно выбрать несколько файлов сразу.
+      </p>
+      <div class="action-grid">
+        <button class="action-card" data-trigger="btnLoadScene">
+          <span>▱ Открыть JSON</span><small>Сцена из файла</small></button
+        ><button class="action-card" id="btnExportProject">
+          <span>↗ Экспорт JSON</span
+          ><small id="exportHint">Скачать файл сцены</small>
+        </button>
+      </div>
+      <div class="notice">
+        <strong>Резервная копия на устройстве</strong>
+        <p id="backupStatus">
+          Изменения сохраняются автоматически после редактирования.
+        </p>
+        <div class="row">
+          <button class="btn" id="btnLocalSave">Сохранить сейчас</button
+          ><button class="btn" id="btnRestoreBackup">Восстановить</button>
+        </div>
+      </div>
+      <button class="btn wide" id="btnImportLink">Загрузить по ссылке ↗</button>
+      <p class="hint">
+        Резервная копия хранит сцену и код. Для переноса на другое устройство
+        используйте экспорт JSON сцены; код скопируйте отдельно. Очистка данных
+        браузера или приложения удаляет локальную копию.
+      </p>
+    </dialog>
+    <dialog id="settingsDialog" class="mobile-sheet">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">ВАША МАСТЕРСКАЯ</span>
+          <h2>Настройки</h2>
+        </div>
+        <button class="btn icon" data-close-dialog aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+      <div class="field">
+        <label for="qualitySelect">Графика и расход батареи</label
+        ><select id="qualitySelect">
+          <option value="economy">Экономия · 30 кадр/с, без теней</option>
+          <option value="balanced">Баланс · 30 кадр/с</option>
+          <option value="high">Качество · 60 кадр/с, тени</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sensitivityInput"
+          >Чувствительность камеры
+          <output id="sensitivityValue">1×</output></label
+        ><input
+          type="range"
+          id="sensitivityInput"
+          min="0.3"
+          max="2"
+          step="0.1"
+          value="1"
+        />
+      </div>
+      <label class="setting-switch"
+        ><span
+          >Автосохранение на устройстве<small
+            >После изменений, вне симуляции</small
+          ></span
+        ><input type="checkbox" id="autoSaveInput" checked
+      /></label>
+      <div class="action-grid">
+        <button class="action-card" data-open-dialog="filesDialog">
+          <span>▱ Файлы и копия</span></button
+        ><button class="action-card" data-open-dialog="cameraDialog">
+          <span>◎ Камера</span></button
+        ><button class="action-card" data-panel="console">
+          <span>≡ Консоль</span></button
+        ><button class="action-card" data-trigger="btnHelp">
+          <span>? Справка</span></button
+        ><button class="action-card" data-trigger="btnFullscreen">
+          <span>⤢ Полный экран</span></button
+        ><button class="action-card" data-trigger="btnResetLayout">
+          <span>↺ Сброс панелей</span>
+        </button>
+      </div>
+      <p class="hint">
+        Портретный и альбомный режимы поддерживаются без блокировки поворота.
+        При сворачивании симуляция приостанавливается, чтобы не расходовать
+        батарею.
+      </p>
+      <p class="hint" id="platformInfo"></p>
+    </dialog>
+    <dialog id="cameraDialog" class="mobile-sheet">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">БЕЗ МЫШИ И КЛАВИАТУРЫ</span>
+          <h2>Камера</h2>
+        </div>
+        <button class="btn icon" data-close-dialog aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+      <p class="hint">
+        Один палец вращает или сдвигает сцену в выбранном режиме. Два пальца —
+        приближение и сдвиг. В режиме «Объект» цветные оси изменяют выбранный
+        объект.
+      </p>
+      <div class="camera-views">
+        <button class="btn" data-view="top">Сверху</button
+        ><button class="btn" data-view="front">Спереди</button
+        ><button class="btn" data-view="right">Справа</button
+        ><button class="btn" data-view="perspective">3D</button>
+      </div>
+      <div class="camera-pad">
+        <span></span
+        ><button
+          class="btn"
+          data-camera-hold="forward"
+          aria-label="Камера вперёд"
+        >
+          ↑</button
+        ><button class="btn" data-camera-hold="up" aria-label="Поднять камеру">
+          Выше</button
+        ><button class="btn" data-camera-hold="left" aria-label="Камера влево">
+          ←</button
+        ><button class="btn" data-trigger="btnFocus" aria-label="К выбранному">
+          ◎</button
+        ><button
+          class="btn"
+          data-camera-hold="right"
+          aria-label="Камера вправо"
+        >
+          →</button
+        ><span></span
+        ><button class="btn" data-camera-hold="back" aria-label="Камера назад">
+          ↓</button
+        ><button
+          class="btn"
+          data-camera-hold="down"
+          aria-label="Опустить камеру"
+        >
+          Ниже
+        </button>
+      </div>
+      <div class="row">
+        <button class="btn" data-trigger="btnCameraReset">Вся сцена</button
+        ><button class="btn" data-trigger="btnAutoRotate">
+          Автообзор вкл/выкл
+        </button>
+      </div>
+    </dialog>
+    <dialog id="recoveryDialog" class="mobile-sheet">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">РАБОТА НЕ ПОТЕРЯЛАСЬ</span>
+          <h2>Продолжить сцену?</h2>
+        </div>
+      </div>
+      <p id="recoverySummary"></p>
+      <p class="hint">
+        Восстановятся сцена, код и положение камеры. До вашего выбора старая
+        копия не перезаписывается.
+      </p>
+      <button class="btn primary wide" id="btnRecoverProject">
+        Продолжить работу</button
+      ><button class="btn wide" id="btnNewProject">
+        Начать новую, удалить эту копию
+      </button>
+    </dialog>
+    <dialog id="exitDialog" class="mobile-sheet">
+      <div class="dialog-head"><h2>Выйти из редактора?</h2></div>
+      <p>
+        Перед выходом сохраним локальную копию сцены и кода. Экспортированные
+        файлы останутся без изменений.
+      </p>
+      <div class="row">
+        <button class="btn" data-close-dialog>Остаться</button
+        ><button class="btn primary" id="btnConfirmExit">
+          Сохранить и выйти
+        </button>
+      </div>
+    </dialog>
+    <div id="importBusy" hidden role="status">
+      <div>
+        <span class="live-dot"></span
+        ><strong id="importBusyText">Подготовка импорта…</strong>
+      </div>
+      <button class="btn" id="btnCancelImport">Отмена</button>
+    </div>
+    <div id="toast" role="status" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
