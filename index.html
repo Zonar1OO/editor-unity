@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor Unity — lightweight 3D engine</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; overflow: hidden; background: #1a1a1f; color: #e6e6e6;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      #app { position: fixed; inset: 0; display: grid;
+        grid-template-columns: 280px 1fr 320px;
+        grid-template-rows: 48px 1fr 160px;
+        grid-template-areas:
+          "topbar topbar topbar"
+          "left viewport right"
+          "left console console";
+        gap: 1px; background: #0f0f12; }
+      #topbar { grid-area: topbar; display: flex; align-items: center; gap: 12px;
+        padding: 0 14px; background: #232328; border-bottom: 1px solid #333; font-size: 13px; }
+      .logo { font-weight: 700; letter-spacing: .5px; }
+      .logo .accent { color: #5b9cff; }
+      .spacer { flex: 1; }
+      #viewport { grid-area: viewport; position: relative; background: #15151a; overflow: hidden; }
+      #viewport canvas { display: block; }
+      #viewport .overlay { position: absolute; left: 10px; top: 10px; pointer-events: none;
+        font-size: 11px; color: #8a8a92; background: rgba(0,0,0,.35); padding: 6px 10px; border-radius: 6px; }
+      .panel { background: #1e1e23; overflow: auto; }
+      #left { grid-area: left; }
+      #right { grid-area: right; }
+      #console { grid-area: console; background: #121214; }
+      h3.panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+        color: #6b6b74; padding: 12px 12px 6px; }
+      .btn { background: #2c2c33; color: #e6e6e6; border: 1px solid #3a3a42; border-radius: 6px;
+        padding: 7px 10px; cursor: pointer; font-size: 12px; transition: .15s; width: 100%; margin-bottom: 6px; }
+      .btn:hover { background: #3a3a43; border-color: #5b9cff; }
+      .btn.primary { background: #3a6fd8; border-color: #3a6fd8; color: #fff; }
+      .btn.primary:hover { background: #4a7fe8; }
+      .btn.danger { background: #6b2c2c; border-color: #8a3a3a; }
+      .field { margin-bottom: 8px; }
+      .field label { display: block; font-size: 11px; color: #8a8a92; margin-bottom: 3px; }
+      .field input, .field select, .field textarea { width: 100%; background: #141418; color: #e6e6e6;
+        border: 1px solid #333; border-radius: 5px; padding: 6px 8px; font-size: 12px; font-family: inherit; }
+      .field input:focus, .field select:focus { outline: none; border-color: #5b9cff; }
+      .row { display: flex; gap: 6px; }
+      .row .btn { flex: 1; margin-bottom: 6px; }
+      .list { list-style: none; }
+      .list li { padding: 8px 12px; border-bottom: 1px solid #26262b; font-size: 12px;
+        cursor: pointer; display: flex; align-items: center; gap: 8px; }
+      .list li:hover { background: #26262d; }
+      .list li.active { background: #2c3a58; }
+      .list .icon { width: 14px; color: #5b9cff; }
+      .list .del { margin-left: auto; color: #a06060; cursor: pointer; }
+      .obj-info { font-size: 10px; color: #6b6b74; margin-left: auto; }
+      #console .line { padding: 3px 12px; font-family: "SF Mono", Consolas, monospace; font-size: 11px;
+        border-bottom: 1px solid #19191d; white-space: pre-wrap; word-break: break-word; }
+      .console-line-info { color: #9aa; }
+      .console-line-warn { color: #e0c060; }
+      .console-line-error { color: #e07070; }
+      .console-line-ok { color: #6fe09a; }
+      code { background: #141418; padding: 1px 5px; border-radius: 4px; color: #8fd3ff; font-size: 11px; }
+      .hint { padding: 8px 12px; font-size: 11px; color: #6b6b74; line-height: 1.5; }
+      .tabs { display: flex; gap: 4px; padding: 0 12px; }
+      .tab { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 2px solid transparent; }
+      .tab.active { border-color: #5b9cff; color: #fff; }
+      #scriptArea { padding: 12px; }
+      #codeEditor { width: 100%; height: 120px; background: #0d0d10; color: #d8e0ea;
+        border: 1px solid #333; border-radius: 6px; padding: 10px; font-family: "SF Mono", Consolas, monospace;
+        font-size: 12px; line-height: 1.5; resize: vertical; tab-size: 2; }
+      #codeEditor:focus { outline: none; border-color: #5b9cff; }
+
+      /* Mobile / touch controls */
+      .touchbar { display: none; position: absolute; left: 10px; bottom: 10px;
+        flex-direction: row; gap: 6px; pointer-events: auto; }
+      .touchbar .btn { width: auto; margin: 0; padding: 9px 12px; font-size: 12px; }
+
+      /* Responsive: stack panels on small screens, show touchbar */
+      @media (max-width: 860px) {
+        #app {
+          grid-template-columns: 1fr;
+          grid-template-rows: 48px 40vh auto auto 120px;
+          grid-template-areas:
+            "topbar"
+            "viewport"
+            "left"
+            "right"
+            "console";
+        }
+        #left, #right { max-height: 30vh; }
+        .touchbar { display: flex; }
+        #codeEditor { height: 90px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="topbar">
+        <div class="logo">Editor<span class="accent">Unity</span></div>
+        <span style="color:#6b6b74;font-size:11px;">lightweight 3D engine · code-first</span>
+        <div class="spacer"></div>
+        <button class="btn" id="btnPlay" style="width:auto;margin:0">▶ Play</button>
+        <button class="btn" id="btnStop" style="width:auto;margin:0">■ Stop</button>
+        <span style="font-size:11px;color:#6b6b74;" id="fpsCounter">— fps</span>
+      </div>
+
+      <div id="viewport">
+        <canvas id="scene"></canvas>
+        <div class="overlay" id="overlay"></div>
+        <div id="touchbar" class="touchbar">
+          <button class="btn" id="btnAutoRotate">⟳ Auto</button>
+          <button class="btn" id="btnJump">⬆ Jump</button>
+          <button class="btn" id="btnFullscreen">⛶ Full</button>
+        </div>
+      </div>
+
+      <div id="left" class="panel">
+        <h3 class="panel-title">Add</h3>
+        <div class="row">
+          <button class="btn" data-add="cube">Cube</button>
+          <button class="btn" data-add="sphere">Sphere</button>
+        </div>
+        <div class="row">
+          <button class="btn" data-add="plane">Plane</button>
+          <button class="btn" data-add="light">Light</button>
+        </div>
+        <button class="btn" id="btnTerrain">🏔️ Terrain</button>
+        <h3 class="panel-title">Scene</h3>
+        <div class="row">
+          <button class="btn" id="btnSaveScene">💾 Save</button>
+          <button class="btn" id="btnLoadScene">📂 Load</button>
+        </div>
+        <input type="file" id="sceneFile" accept=".json" style="display:none" />
+        <h3 class="panel-title">Models</h3>
+        <div class="field">
+          <label>glTF / GLB / OBJ / FBX</label>
+          <input type="text" id="modelUrl" placeholder="https://… or local file" />
+        </div>
+        <button class="btn primary" id="btnLoadModel">Load Model</button>
+        <input type="file" id="modelFile" accept=".gltf,.glb,.obj,.fbx" style="display:none" />
+        <button class="btn" id="btnPickFile">Pick File…</button>
+        <h3 class="panel-title">Scene Objects</h3>
+        <ul class="list" id="objList"></ul>
+      </div>
+
+      <div id="right" class="panel">
+        <div class="tabs">
+          <div class="tab active" data-tab="script">Code</div>
+          <div class="tab" data-tab="props">Props</div>
+        </div>
+        <div id="tabScript">
+          <div id="scriptArea">
+            <div class="hint">Write your game in plain JS. API: <code>engine.addCube()</code>, <code>engine.loadModel()</code>, <code>engine.animate()</code>, <code>engine.onUpdate(fn)</code>, <code>engine.log()</code>.</div>
+            <textarea id="codeEditor" spellcheck="false"></textarea>
+            <div class="row" style="margin-top:8px">
+              <button class="btn primary" id="btnRunCode">▶ Run</button>
+              <button class="btn" id="btnSample">Sample</button>
+            </div>
+          </div>
+        </div>
+        <div id="tabProps" style="display:none">
+          <h3 class="panel-title">Selected Object</h3>
+          <div id="propsBox" class="hint">Select an object in the viewport or scene list.</div>
+        </div>
+      </div>
+
+      <div id="console" class="panel">
+        <div class="tabs">
+          <div class="tab active">Console</div>
+        </div>
+        <div id="consoleBody"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

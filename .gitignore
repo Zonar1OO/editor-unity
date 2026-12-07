@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# capacitor android build output (generated, large)
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/captures/
+
+# misc
+.cache/
+*.tsbuildinfo
