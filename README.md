@@ -6,7 +6,7 @@ working as a native **Android** app. Games are written in **plain JavaScript**.
 
 ## Features
 
-- 🎨 **3D models** — import **glTF/GLB, OBJ, FBX** (any free asset), by URL or
+- 🎨 **3D mmodels** — import **glTF/GLB, OBJ, FBX** (any free asset), by URL or
   local file. Normalized to size, centered, shadow-ready.
 - 🗺️ **Maps / scenes** — 3D viewport with orbit camera, add primitives,
   lights, click-to-select, live properties panel.
