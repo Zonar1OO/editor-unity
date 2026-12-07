@@ -8,7 +8,7 @@ working as a native **Android** app. Games are written in **plain JavaScript**.
 
 - 🎨 **3D models** — import **glTF/GLB, OBJ, FBX** (any free asset), by URL or
   local file. Normalized to size, centered, shadow-ready.
-- 🗺️ **Maps / scenes** — 3D viewport with orbit camera, add primitives,
+- 🗺️ **Mаaps / scenes** — 3D viewport with orbit camera, add primitives,
   lights, click-to-select, live properties panel.
 - 🏔️ **Procedural terrain** — heightmap terrain generated from layered fractal
   noise with vertex-color shading.
