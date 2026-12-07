@@ -45,6 +45,10 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      # 7b. Генерируем иконку приложения для всех плотностей Android
+      - name: Generate app icon
+        run: npx @capacitor/assets generate --icon assets/icon.png --background "#1a1a1f"
+
       # 8. Копируем dist/ в Android-проект
       - name: Sync web assets
         run: npx cap sync android
