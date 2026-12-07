@@ -1,0 +1,779 @@
+/* Android-first workspace. This class also covers touch devices in landscape. */
+.mobile-only {
+  display: none;
+}
+.sheet-grip {
+  display: none;
+}
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  background: #292f37;
+  border: 1px solid #414a55;
+  border-radius: 10px;
+  color: #e0e7ed;
+  padding: 17px;
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+  min-height: 52px;
+  margin-bottom: 10px;
+}
+.action-card small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #96a5b5;
+  line-height: 1.6;
+}
+.action-card:hover {
+  background: #363f49;
+}
+.primary-action {
+  border-color: #77945b;
+  background: #b5ec8212;
+}
+.primary-action span {
+  color: #c4eba6;
+}
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.action-grid .action-card {
+  margin: 0;
+}
+.setting-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 20px 0 25px;
+  font-size: 13px;
+}
+.setting-switch small {
+  display: block;
+  color: #92a1b1;
+  margin-top: 6px;
+  font-size: 11px;
+}
+.setting-switch input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--green);
+}
+.camera-views {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 18px 0;
+}
+.camera-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 300px;
+  margin: 15px auto 20px;
+}
+.camera-pad .btn {
+  min-height: 44px;
+}
+#sensitivityInput {
+  padding: 8px 0;
+  accent-color: var(--green);
+  min-height: 44px;
+}
+#sensitivityValue {
+  float: right;
+  color: var(--green);
+}
+#btnMobilePlay {
+  display: none;
+}
+#importBusy {
+  position: fixed;
+  bottom: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  width: min(520px, calc(100% - 24px));
+  background: #25312a;
+  border: 1px solid #607854;
+  border-radius: 12px;
+  box-shadow: 0 7px 30px #0006;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+#importBusy > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+#importBusy strong {
+  font-weight: 500;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#importBusy button {
+  min-height: 44px;
+}
+html.mobile-layout {
+  --dock-height: 64px;
+  --header-height: 56px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  font-size: 14px;
+}
+.mobile-layout body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mobile-layout input,
+.mobile-layout textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mobile-layout button {
+  touch-action: manipulation;
+}
+.mobile-layout #app {
+  position: fixed;
+  inset: 0;
+  max-width: 100%;
+  height: var(--app-height, 100dvh);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    calc(var(--header-height) + var(--safe-top)) minmax(0, 1fr)
+    21px calc(var(--dock-height) + var(--safe-bottom));
+  grid-template-areas: "top" "viewport" "status" "dock";
+}
+.mobile-layout .mobile-only {
+  display: flex;
+}
+.mobile-layout #workspacebar,
+.mobile-layout #topbar .top-actions #btnPickFile,
+.mobile-layout #topbar #btnLoadScene,
+.mobile-layout .top-actions .divider,
+.mobile-layout .top-end,
+.mobile-layout .play-actions,
+.mobile-layout .logo small {
+  display: none;
+}
+.mobile-layout #topbar {
+  gap: 10px;
+  padding: var(--safe-top) max(12px, env(safe-area-inset-right)) 0
+    max(12px, env(safe-area-inset-left));
+  min-width: 0;
+  justify-content: space-between;
+}
+.mobile-layout .logo {
+  font-size: 18px;
+  letter-spacing: -0.7px;
+  min-width: 0;
+  pointer-events: none;
+}
+.mobile-layout .logo-mark {
+  font-size: 29px;
+  margin-right: 7px;
+}
+.mobile-layout .top-actions {
+  margin-left: auto;
+}
+.mobile-layout #topbar #btnSaveScene {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-color: #424d54;
+  background: #272f35;
+}
+.mobile-layout #btnSaveScene::before {
+  content: "↓";
+  font-size: 21px;
+  margin-right: 7px;
+}
+.mobile-layout #btnMobilePlay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 78px;
+  background: var(--green);
+  color: #17250f;
+  font-size: 12px;
+  font-weight: 650;
+  border-color: transparent;
+}
+.mobile-layout #btnMobilePlay.running {
+  background: #543438;
+  color: #f2bec0;
+  border-color: #86545b;
+}
+.mobile-layout #mobileDock {
+  grid-area: dock;
+  background: #1c232a;
+  border-top: 1px solid #3a4650;
+  padding: 3px max(5px, env(safe-area-inset-right)) var(--safe-bottom)
+    max(5px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  z-index: 45;
+}
+.dock-button {
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 56px;
+  color: #8e9eaf;
+  font-size: 10px;
+}
+.dock-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dock-button[aria-pressed="true"] {
+  background: #b5ec8212;
+  color: var(--green);
+}
+.mobile-layout #statusbar {
+  font-size: 10px;
+  padding: 0 12px;
+  min-height: 21px;
+  overflow: hidden;
+}
+.mobile-layout #statusbar > span:not(:first-child) {
+  display: none;
+}
+.mobile-layout #statusText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: calc(100vw - 45px);
+}
+.mobile-layout #left,
+.mobile-layout #right,
+.mobile-layout #console {
+  grid-area: auto;
+  position: absolute;
+  top: auto;
+  left: max(0px, env(safe-area-inset-left));
+  right: max(0px, env(safe-area-inset-right));
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 21px);
+  width: auto;
+  height: min(57%, 560px);
+  max-height: calc(
+    100% - var(--header-height) - var(--safe-top) - var(--dock-height) -
+      var(--safe-bottom) - 22px
+  );
+  border: 1px solid #4a5660;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 40px #0005;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.mobile-layout #left.sheet-expanded,
+.mobile-layout #right.sheet-expanded,
+.mobile-layout #console.sheet-expanded {
+  height: calc(
+    100% - var(--header-height) - var(--safe-top) - var(--dock-height) -
+      var(--safe-bottom) - 21px
+  );
+}
+.mobile-layout #app.hide-left #left,
+.mobile-layout #app.hide-right #right,
+.mobile-layout #app.hide-console #console {
+  display: none;
+}
+.mobile-layout .sheet-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  flex-shrink: 0;
+  position: relative;
+}
+.sheet-grip > span {
+  height: 4px;
+  width: 34px;
+  background: #55616a;
+  border-radius: 5px;
+}
+.sheet-grip button {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  height: 26px;
+  font-size: 10px;
+  padding: 0 5px;
+}
+.mobile-layout .panel-head {
+  min-height: 48px;
+  height: 48px;
+  padding: 0 16px;
+}
+.mobile-layout .panel-head h2 {
+  font-size: 14px;
+}
+.mobile-layout .panel-head .btn.icon {
+  height: 44px;
+  width: 44px;
+  font-size: 24px;
+}
+.mobile-layout .panel-content,
+.mobile-layout #tabProps,
+.mobile-layout #tabScript {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+.mobile-layout .import-card,
+.mobile-layout .resize-handle {
+  display: none;
+}
+.mobile-layout .btn,
+.mobile-layout .create-btn {
+  min-height: 44px;
+  font-size: 13px;
+}
+.mobile-layout input,
+.mobile-layout select,
+.mobile-layout textarea {
+  min-height: 44px;
+  font-size: 16px;
+}
+.mobile-layout label,
+.mobile-layout .field label,
+.mobile-layout .transform-row > label {
+  font-size: 12px;
+}
+.mobile-layout .field {
+  margin-bottom: 17px;
+}
+.mobile-layout .hint,
+.mobile-layout .props-tip {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.mobile-layout summary {
+  min-height: 48px;
+  align-items: center;
+  font-size: 11px;
+}
+.mobile-layout .create-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mobile-layout .create-btn {
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  font-size: 11px;
+  min-height: 69px;
+  padding: 8px 3px;
+}
+.mobile-layout .create-btn span {
+  font-size: 24px;
+}
+.mobile-layout .list li {
+  min-height: 49px;
+  font-size: 14px;
+  padding: 5px 10px;
+}
+.mobile-layout .list .del {
+  opacity: 1;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 21px;
+}
+.mobile-layout .search input {
+  font-size: 16px;
+}
+.mobile-layout .tab {
+  font-size: 14px;
+  min-width: 80px;
+}
+.mobile-layout .axis-field span {
+  top: 15px;
+  font-size: 12px;
+}
+.mobile-layout .axis-field input {
+  font-size: 15px;
+  padding: 12px 4px 12px 24px;
+}
+.mobile-layout .object-heading strong {
+  font-size: 16px;
+}
+.mobile-layout .object-heading small {
+  font-size: 11px;
+}
+.mobile-layout .props-section {
+  padding: 16px;
+}
+.mobile-layout #codeEditor {
+  font-size: 14px;
+  height: 240px;
+}
+.mobile-layout input[type="checkbox"] {
+  min-height: 24px;
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.mobile-layout .viewport-top {
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  align-items: center;
+}
+.mobile-layout .viewport-label {
+  font-size: 10px;
+}
+.mobile-layout .mode-label {
+  display: none;
+}
+.mobile-layout #btnMaximize {
+  font-size: 0;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.mobile-layout #btnMaximize::after {
+  content: "⤢";
+  font-size: 23px;
+}
+.mobile-layout .camera-widget,
+.mobile-layout .viewport-bottom,
+.mobile-layout .touchbar {
+  display: none;
+}
+.mobile-layout .transform-toolbar {
+  top: auto;
+  bottom: 67px;
+  left: 12px;
+  right: auto;
+  display: flex;
+  flex-direction: row;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 11px;
+}
+.mobile-layout .tool {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  font-size: 25px;
+}
+.mobile-layout .tool kbd {
+  display: none;
+}
+.mobile-layout .tool.text-tool {
+  font-size: 10px;
+  height: 44px;
+}
+.mobile-layout .transform-toolbar .divider {
+  height: 28px;
+  width: 1px;
+  margin: 8px 3px;
+}
+.mobile-layout .mobile-mode {
+  position: absolute;
+  left: 12px;
+  bottom: 13px;
+  gap: 3px;
+  padding: 3px;
+  background: #192129ed;
+  border: 1px solid #43515c;
+  border-radius: 11px;
+}
+.mobile-mode button {
+  border: 0;
+  background: transparent;
+  min-height: 40px;
+  min-width: 82px;
+  font-size: 12px;
+  color: #93a2b0;
+  border-radius: 8px;
+}
+.mobile-mode button[aria-pressed="true"] {
+  background: #b5ec8222;
+  color: #c7e6b2;
+}
+.mobile-layout .mobile-camera {
+  position: absolute;
+  right: 12px;
+  top: 75px;
+  flex-direction: column;
+  gap: 7px;
+}
+.mobile-layout .mobile-camera .btn {
+  min-width: 48px;
+  min-height: 46px;
+  font-size: 24px;
+  padding: 6px;
+}
+.mobile-layout .mobile-camera .btn:first-child {
+  font-size: 11px;
+  max-width: 80px;
+  padding: 8px;
+}
+.mobile-layout #mobileGestureHint {
+  position: absolute;
+  left: 12px;
+  right: 60px;
+  top: 51px;
+  font-size: 10px;
+  color: #adbac5;
+  pointer-events: none;
+  line-height: 1.6;
+}
+.mobile-layout .selection-label {
+  bottom: 125px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 7px 10px;
+}
+.mobile-layout dialog {
+  width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-width: 620px;
+  max-height: calc(
+    var(--app-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - 16px
+  );
+  padding: 20px 18px calc(20px + var(--safe-bottom));
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+.mobile-layout dialog.mobile-sheet {
+  margin: auto auto 0;
+  border-radius: 20px 20px 0 0;
+  border-bottom: 0;
+}
+.mobile-layout dialog .dialog-head {
+  margin-bottom: 15px;
+}
+.mobile-layout dialog .dialog-head .btn.icon {
+  min-width: 44px;
+  font-size: 20px;
+}
+.mobile-layout dialog h2 {
+  font-size: 22px;
+}
+.mobile-layout dialog > p {
+  font-size: 13px;
+}
+.mobile-layout dialog .notice {
+  font-size: 12px;
+  padding: 14px;
+  margin: 20px 0;
+}
+.mobile-layout dialog .notice .row {
+  margin-top: 12px;
+}
+.mobile-layout .help-grid {
+  grid-template-columns: 1fr;
+}
+.mobile-layout .import-entry {
+  min-height: 60px;
+  font-size: 13px;
+}
+.mobile-layout #importEntries {
+  max-height: 35dvh;
+}
+.mobile-layout #toast {
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 30px);
+  width: calc(100% - 24px);
+  font-size: 13px;
+  padding: 14px;
+}
+.mobile-layout #importBusy {
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 28px);
+}
+.touch-nudge {
+  padding: 15px;
+  border: 1px solid #526245;
+  background: #b5ec8209;
+  border-radius: 9px;
+  margin-bottom: 17px;
+}
+.touch-nudge h3 {
+  color: #bfd9ac !important;
+  margin-bottom: 8px !important;
+}
+.touch-nudge .row {
+  margin-top: 9px;
+}
+.touch-nudge .row button {
+  flex: 1;
+}
+.touch-nudge [aria-pressed="true"] {
+  color: var(--green);
+  border-color: #94af74;
+  background: #b5ec8215;
+}
+.touch-nudge p {
+  font-size: 11px;
+  color: #94a48b;
+  margin-top: 8px;
+}
+.touch-nudge select {
+  font-size: 14px;
+}
+.mobile-layout.keyboard-open #app {
+  grid-template-rows:
+    calc(var(--header-height) + var(--safe-top)) minmax(0, 1fr)
+    0 0;
+}
+.mobile-layout.keyboard-open #mobileDock,
+.mobile-layout.keyboard-open #statusbar,
+.mobile-layout.keyboard-open .mobile-camera,
+.mobile-layout.keyboard-open .transform-toolbar,
+.mobile-layout.keyboard-open .mobile-mode {
+  display: none;
+}
+.mobile-layout.keyboard-open #left,
+.mobile-layout.keyboard-open #right,
+.mobile-layout.keyboard-open #console {
+  bottom: 0;
+  height: calc(100% - var(--header-height) - var(--safe-top));
+  max-height: calc(100% - var(--header-height) - var(--safe-top));
+}
+.mobile-layout.keyboard-open #toast {
+  bottom: 12px;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html.mobile-layout {
+    --header-height: 48px;
+    --dock-height: 54px;
+  }
+  .mobile-layout #left,
+  .mobile-layout #right,
+  .mobile-layout #console {
+    left: auto;
+    right: env(safe-area-inset-right, 0px);
+    top: calc(var(--header-height) + var(--safe-top));
+    bottom: calc(var(--dock-height) + var(--safe-bottom) + 21px);
+    width: min(390px, 49vw);
+    height: auto;
+    max-height: none;
+    border-radius: 14px 0 0 0;
+  }
+  .mobile-layout #left.sheet-expanded,
+  .mobile-layout #right.sheet-expanded,
+  .mobile-layout #console.sheet-expanded {
+    width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    height: auto;
+  }
+  .mobile-layout .mobile-camera {
+    top: 68px;
+    flex-direction: row;
+  }
+  .mobile-layout .mobile-camera .btn:first-child {
+    order: 3;
+  }
+  .mobile-layout #mobileGestureHint {
+    top: 43px;
+  }
+  .mobile-layout .selection-label {
+    bottom: 16px;
+    left: auto;
+    right: 12px;
+    max-width: 35%;
+  }
+  .mobile-layout .transform-toolbar {
+    bottom: 62px;
+  }
+  .mobile-layout .viewport-top {
+    top: 6px;
+  }
+  .mobile-layout .dock-button {
+    min-height: 48px;
+    flex-direction: row;
+    gap: 7px;
+  }
+  .mobile-layout .mobile-mode {
+    bottom: 10px;
+  }
+  .mobile-layout.keyboard-open #left,
+  .mobile-layout.keyboard-open #right,
+  .mobile-layout.keyboard-open #console {
+    width: 100%;
+    top: calc(var(--header-height) + var(--safe-top));
+    height: auto;
+    max-height: none;
+  }
+  .mobile-layout .camera-pad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mobile-layout dialog.mobile-sheet {
+    max-height: calc(var(--app-height, 100dvh) - 8px);
+  }
+}
+@media (max-width: 360px) {
+  .mobile-layout .logo {
+    font-size: 15px;
+  }
+  .mobile-layout .logo-mark {
+    font-size: 25px;
+    margin-right: 4px;
+  }
+  .mobile-layout #topbar {
+    gap: 7px;
+  }
+  .mobile-layout #topbar #btnSaveScene {
+    font-size: 0;
+    min-width: 44px;
+    padding: 4px;
+  }
+  .mobile-layout #btnSaveScene::before {
+    margin: 0;
+  }
+  .mobile-layout .tool {
+    min-width: 44px;
+    width: 44px;
+  }
+  .mobile-layout .transform-toolbar {
+    gap: 1px;
+  }
+  .mobile-mode button {
+    min-width: 78px;
+  }
+}
+
+.mobile-layout .props-section.mobile-only {
+  display: block;
+}
+
+.mobile-layout #consoleBody {
+  user-select: text;
+  -webkit-user-select: text;
+}

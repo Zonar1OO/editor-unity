@@ -23,3 +23,7 @@ android/captures/
 # misc
 .cache/
 *.tsbuildinfo
+
+# browser test output
+test-results/
+playwright-report/

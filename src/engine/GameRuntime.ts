@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import type { Engine } from "./Engine";
-import { loadModel, makePrimitive, makeLight, type LoadedModel } from "./Loaders";
+import {
+  loadModel,
+  makePrimitive,
+  makeLight,
+  type LoadedModel,
+} from "./Loaders";
 import { nextId, type SceneObject } from "./Scene";
 import { createTerrain, type Terrain, type TerrainOptions } from "./Terrain";
 import {
@@ -11,8 +16,8 @@ import {
 } from "./SceneSerializer";
 
 /**
- * The game scripting API. User code runs against this object, so a game is
- * written as plain JavaScript/TypeScript — no inspector, no drag-and-drop.
+ * Optional game scripting API alongside the visual scene editor.
+ * User code runs against this object as plain JavaScript.
  *
  * Example:
  *   const box = engine.addCube();
@@ -31,35 +36,37 @@ export class GameRuntime {
   log(msg: unknown, kind: "info" | "warn" | "error" | "ok" = "info") {
     console.log(msg);
     // surface to editor console
-    window.dispatchEvent(new CustomEvent("engine:log", { detail: { msg: String(msg), kind } }));
+    window.dispatchEvent(
+      new CustomEvent("engine:log", { detail: { msg: String(msg), kind } })
+    );
   }
 
   // ---- scene building ----
   addCube(pos?: [number, number, number]) {
     const o = makePrimitive("cube");
     if (pos) o.root.position.set(pos[0], pos[1], pos[2]);
-    this.engine.addObject(o, "Cube");
+    this.engine.addObject(o, "Куб");
     return this.wrap(o);
   }
 
   addSphere(pos?: [number, number, number]) {
     const o = makePrimitive("sphere");
     if (pos) o.root.position.set(pos[0], pos[1], pos[2]);
-    this.engine.addObject(o, "Sphere");
+    this.engine.addObject(o, "Сфера");
     return this.wrap(o);
   }
 
   addPlane(pos?: [number, number, number]) {
     const o = makePrimitive("plane");
     if (pos) o.root.position.set(pos[0], pos[1], pos[2]);
-    this.engine.addObject(o, "Plane");
+    this.engine.addObject(o, "Плоскость");
     return this.wrap(o);
   }
 
   addLight(pos?: [number, number, number]) {
     const o = makeLight();
     if (pos) o.root.position.set(pos[0], pos[1], pos[2]);
-    this.engine.addObject(o, "Light");
+    this.engine.addObject(o, "Свет");
     return this.wrap(o);
   }
 
@@ -74,7 +81,10 @@ export class GameRuntime {
     this.engine.addObject(loaded.object, loaded.object.name);
     const handle = this.wrap(loaded.object);
     (handle as GameObject).animations = loaded.animations.map((a) => a.name);
-    this.log(`Model loaded: ${loaded.object.name} with ${loaded.animations.length} animation(s)`, "ok");
+    this.log(
+      `Модель «${loaded.object.name}» загружена. Анимаций: ${loaded.animations.length}`,
+      "ok"
+    );
     return handle;
   }
 
@@ -93,7 +103,8 @@ export class GameRuntime {
   }
   rotate(handle: GameObject, dx: number, dy: number, dz: number) {
     const o = this.resolve(handle)?.root;
-    if (o) o.rotation.set(o.rotation.x + dx, o.rotation.y + dy, o.rotation.z + dz);
+    if (o)
+      o.rotation.set(o.rotation.x + dx, o.rotation.y + dy, o.rotation.z + dz);
   }
 
   // ---- animations ----
@@ -101,15 +112,23 @@ export class GameRuntime {
   playAnimation(handle: GameObject, name: string, loop = true): boolean {
     const o = this.resolve(handle);
     if (!o?.actions) {
-      this.log(`No animations on "${o?.name}"`, "warn");
+      this.log(`У объекта «${o?.name}» нет анимаций`, "warn");
       return false;
     }
     const action = o.actions.get(name);
     if (!action) {
-      this.log(`Animation "${name}" not found. Available: ${[...o.actions.keys()].join(", ")}`, "warn");
+      this.log(
+        `Анимация «${name}» не найдена. Доступны: ${[...o.actions.keys()].join(
+          ", "
+        )}`,
+        "warn"
+      );
       return false;
     }
-    action.reset().setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1).play();
+    action
+      .reset()
+      .setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1)
+      .play();
     return true;
   }
   stopAnimation(handle: GameObject, name: string) {
@@ -134,9 +153,15 @@ export class GameRuntime {
     const o = this.resolve(handle)?.root;
     if (!o) return Promise.resolve();
     const start = {
-      px: o.position.x, py: o.position.y, pz: o.position.z,
-      sx: o.scale.x, sy: o.scale.y, sz: o.scale.z,
-      rx: o.rotation.x, ry: o.rotation.y, rz: o.rotation.z,
+      px: o.position.x,
+      py: o.position.y,
+      pz: o.position.z,
+      sx: o.scale.x,
+      sy: o.scale.y,
+      sz: o.scale.z,
+      rx: o.rotation.x,
+      ry: o.rotation.y,
+      rz: o.rotation.z,
     };
     const target = {
       px: props.position?.[0] ?? start.px,
@@ -150,29 +175,34 @@ export class GameRuntime {
       rz: props.rotation?.[2] ?? start.rz,
     };
     return new Promise((resolve) => {
-      const startT = performance.now();
-      const step = () => {
-        const t = Math.min(1, (performance.now() - startT) / durationMs);
-        const e = easing(t);
-        o.position.set(
-          start.px + (target.px - start.px) * e,
-          start.py + (target.py - start.py) * e,
-          start.pz + (target.pz - start.pz) * e
-        );
-        o.scale.set(
-          start.sx + (target.sx - start.sx) * e,
-          start.sy + (target.sy - start.sy) * e,
-          start.sz + (target.sz - start.sz) * e
-        );
-        o.rotation.set(
-          start.rx + (target.rx - start.rx) * e,
-          start.ry + (target.ry - start.ry) * e,
-          start.rz + (target.rz - start.rz) * e
-        );
-        if (t < 1) requestAnimationFrame(step);
-        else resolve();
+      let elapsedMs = 0;
+      const handle = {
+        update: (dt: number) => {
+          elapsedMs += dt * 1000;
+          const t = durationMs <= 0 ? 1 : Math.min(1, elapsedMs / durationMs);
+          const e = easing(t);
+          o.position.set(
+            start.px + (target.px - start.px) * e,
+            start.py + (target.py - start.py) * e,
+            start.pz + (target.pz - start.pz) * e
+          );
+          o.scale.set(
+            start.sx + (target.sx - start.sx) * e,
+            start.sy + (target.sy - start.sy) * e,
+            start.sz + (target.sz - start.sz) * e
+          );
+          o.rotation.set(
+            start.rx + (target.rx - start.rx) * e,
+            start.ry + (target.ry - start.ry) * e,
+            start.rz + (target.rz - start.rz) * e
+          );
+          if (t >= 1) {
+            this.engine.unregisterScript(handle);
+            resolve();
+          }
+        },
       };
-      step();
+      this.engine.registerScript(handle);
     });
   }
 
@@ -180,10 +210,10 @@ export class GameRuntime {
   /** Generate a procedural terrain and set it as the physics ground. */
   addTerrain(opts: TerrainOptions = {}): GameObject {
     const terrain: Terrain = createTerrain(opts);
-    this.engine.addObject(terrain.object, "Terrain");
+    this.engine.addObject(terrain.object, "Ландшафт");
     // tell physics to rest objects on the terrain surface
     this.engine.physics.setTerrain(terrain.sampleHeight);
-    this.log(`Terrain generated (${terrain.size}×${terrain.segments})`, "ok");
+    this.log(`Ландшафт создан (${terrain.size} × ${terrain.segments})`, "ok");
     return this.wrap(terrain.object);
   }
 
@@ -192,7 +222,7 @@ export class GameRuntime {
     const o = this.resolve(handle);
     if (!o) return false;
     this.engine.physics.register(o.id, radius);
-    this.log(`"${o.name}" is now dynamic`, "ok");
+    this.log(`Для объекта «${o.name}» включена физика`, "ok");
     return true;
   }
 
@@ -207,7 +237,11 @@ export class GameRuntime {
     const o = this.resolve(handle);
     if (!o) return false;
     const ok = this.engine.physics.jump(o.id, force);
-    if (!ok) this.log(`"${o.name}" can't jump — not on ground`, "warn");
+    if (!ok)
+      this.log(
+        `«${o.name}» не может прыгнуть: нет физики или объект не на земле`,
+        "warn"
+      );
     return ok;
   }
 
@@ -227,19 +261,20 @@ export class GameRuntime {
   saveScene(filename = "scene.json"): SavedScene {
     const data = serialize(this.engine);
     downloadJson(data, filename);
-    this.log(`Scene saved: ${data.objects.length} object(s)`, "ok");
+    this.log(`Сцена сохранена. Объектов: ${data.objects.length}`, "ok");
     return data;
   }
 
   /** Restore a scene from a JSON object. */
   async loadScene(data: SavedScene): Promise<void> {
-    this.engine.physics.clear();
     await deserialize(this.engine, this, data);
-    this.log(`Scene restored: ${data.objects.length} object(s)`, "ok");
+    this.log(`Сцена открыта. Объектов: ${data.objects.length}`, "ok");
   }
 
   /** Load a scene from a previously-saved JSON file. */
   async loadSceneFile(file: File): Promise<void> {
+    if (file.size > 128 * 1024 * 1024)
+      throw new Error("Файл сцены больше 128 МБ.");
     const text = await file.text();
     const data = JSON.parse(text) as SavedScene;
     await this.loadScene(data);
@@ -249,12 +284,12 @@ export class GameRuntime {
   onUpdate(fn: (dt: number, elapsed: number) => void): () => void {
     const handle = { update: fn };
     this.engine.registerScript(handle);
-    return () => this.engine.clearScripts();
+    return () => this.engine.unregisterScript(handle);
   }
 
   /** Query whether the render loop is running. */
   isRunning(): boolean {
-    return (this.engine as any).running ?? true;
+    return this.engine.isRunning();
   }
 
   private resolve(handle: GameObject): SceneObject | undefined {
