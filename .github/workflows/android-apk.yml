@@ -19,6 +19,11 @@ jobs:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
+    # Grant the token permission to create releases/tags (default token is
+    # read-only unless declared here). Without this, gh-release step 403s.
+    permissions:
+      contents: write
+
     steps:
       # 1. Клонируем репозиторий
       - uses: actions/checkout@v4
@@ -52,7 +57,7 @@ jobs:
           # Принимаем все лицензии (sdkmanager есть в предустановленной SDK).
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
-          # Убеждаемся, что нужные组件ы присутствуют (Capacitor 6 -> API 33).
+          # Убеждаемся, что нужные компоненты присутствуют (Capacitor 6 -> API 33).
           yes | sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.0" > /dev/null 2>&1 || true
 
           echo "Android SDK ready"
@@ -92,9 +97,12 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      # 11. При необходимости — выгрузка APK в Release
+      # 11. При необходимости — выгрузка APK в Release.
+      #     continue-on-error: APK уже опубликован как артефакт выше; если токен
+      #     всё ещё не может создавать релиз, это не должно ломать всю сборку.
       - name: Upload to Release (on main push)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           files: android/app/build/outputs/apk/debug/app-debug.apk
